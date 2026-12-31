@@ -11,9 +11,16 @@ workflows:
       vars:
         PACKAGE_NAME: com.pratham.shadiwalaghar
 
+    cache:
+      cache_paths:
+        - $HOME/.npm
+        - $HOME/.gradle/caches
+
     scripts:
-      - name: Create Android project and website
+      - name: Create Android app project
         script: |
+          set -e
+
           mkdir -p www
 
           cat > package.json <<'JSON'
@@ -25,11 +32,11 @@ workflows:
               "build": "echo Website ready"
             },
             "dependencies": {
-              "@capacitor/core": "^7.4.3",
-              "@capacitor/android": "^7.4.3"
+              "@capacitor/core": "7.4.3",
+              "@capacitor/android": "7.4.3"
             },
             "devDependencies": {
-              "@capacitor/cli": "^7.4.3"
+              "@capacitor/cli": "7.4.3"
             }
           }
           JSON
@@ -38,7 +45,10 @@ workflows:
           {
             "appId": "com.pratham.shadiwalaghar",
             "appName": "PRATHAM SHADI WALA GHAR",
-            "webDir": "www"
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            }
           }
           JSON
 
@@ -47,78 +57,543 @@ workflows:
           <html lang="en">
           <head>
           <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
           <meta name="theme-color" content="#641b2b">
           <title>PRATHAM SHADI WALA GHAR</title>
+
           <style>
-          body{margin:0;background:#fff9ed;color:#38252a;font-family:Georgia,serif}
-          header,footer{background:#35101c;color:#f0d99b;text-align:center;padding:20px}
-          nav{padding:15px;text-align:center}
-          nav a{color:#641b2b;margin:8px;text-decoration:none}
-          .hero{min-height:420px;display:grid;place-items:center;text-align:center;color:white;background:linear-gradient(#35101c99,#35101cbb),url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80') center/cover}
-          h1{font-size:42px;color:#f0d99b}
-          section{padding:45px 20px;text-align:center}
-          h2{color:#641b2b}
-          .card{background:#f8f0df;padding:22px;margin:12px auto;max-width:500px;border-radius:12px}
-          button{background:#641b2b;color:white;border:1px solid #c9a45c;padding:12px 22px;border-radius:25px}
+          :root{
+            --m:#641b2b;
+            --d:#35101c;
+            --g:#c9a45c;
+            --p:#f0d99b;
+            --c:#fff9ed;
+            --i:#f8f0df;
+            --t:#38252a;
+          }
+          *{box-sizing:border-box;margin:0;padding:0}
+          html{scroll-behavior:smooth}
+          body{
+            font-family:Georgia,serif;
+            background:var(--c);
+            color:var(--t);
+            line-height:1.6;
+          }
+          button,input,textarea,select{font:inherit}
+          button{cursor:pointer}
+          a{text-decoration:none;color:inherit}
+          .container{width:min(1100px,92%);margin:auto}
+          .section{padding:55px 0}
+          .heading{text-align:center;margin-bottom:30px}
+          .heading small{color:var(--g);letter-spacing:3px;font:11px Arial}
+          .heading h2{color:var(--m);font-size:32px;margin:8px}
+          .line{width:65px;height:2px;background:var(--g);margin:12px auto}
+          .btn{
+            background:var(--m);
+            color:white;
+            border:1px solid var(--g);
+            padding:11px 20px;
+            border-radius:30px;
+            display:inline-block;
+          }
+          .btn:active{background:var(--g);color:var(--d)}
+          .top{
+            background:var(--d);
+            color:var(--p);
+            text-align:center;
+            padding:7px;
+            font:11px Arial;
+            letter-spacing:2px;
+          }
+          header{
+            position:sticky;
+            top:0;
+            z-index:20;
+            background:#fff9edee;
+            box-shadow:0 3px 15px #0001;
+          }
+          .nav{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            min-height:68px;
+            gap:10px;
+          }
+          .logo{font-size:17px;font-weight:bold;color:var(--m)}
+          .logo span{
+            display:block;
+            color:var(--g);
+            font:10px Arial;
+            letter-spacing:3px;
+          }
+          .links{display:flex;align-items:center;gap:14px;font:12px Arial}
+          .menu{
+            display:none;
+            background:none;
+            border:0;
+            color:var(--m);
+            font-size:26px;
+          }
+          .hero{
+            min-height:540px;
+            display:grid;
+            place-items:center;
+            text-align:center;
+            color:white;
+            position:relative;
+            background:
+            linear-gradient(120deg,#230812dc,#4b0f2399),
+            url("https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1800&q=85")
+            center/cover;
+          }
+          .hero:after{
+            content:"";
+            position:absolute;
+            inset:14px;
+            border:1px solid #f0d99b99;
+          }
+          .hero-content{position:relative;z-index:1;padding:35px 18px}
+          .hero small{color:var(--p);letter-spacing:3px}
+          .hero h1{
+            font-size:clamp(40px,9vw,75px);
+            line-height:1.1;
+            margin:20px 0;
+            color:#fff1d5;
+          }
+          .hero h1 span{
+            display:block;
+            font-size:.43em;
+            color:var(--p);
+            margin-top:12px;
+          }
+          .hero p{font-size:17px;margin-bottom:22px}
+          .hero-date{
+            margin-top:25px;
+            color:var(--p);
+            letter-spacing:2px;
+            font-size:12px;
+          }
+          .intro,.timeline-section,.guest-section{background:var(--i)}
+          .intro{text-align:center}
+          .intro-text{max-width:750px;margin:auto;font-size:17px;color:#6b5350}
+          .countdown{
+            display:flex;
+            justify-content:center;
+            gap:10px;
+            flex-wrap:wrap;
+            margin-top:25px;
+          }
+          .time{
+            background:var(--m);
+            color:white;
+            border:1px solid var(--g);
+            border-radius:8px;
+            padding:10px 15px;
+            min-width:72px;
+          }
+          .time strong{display:block;color:var(--p);font-size:25px}
+          .time span{font:10px Arial;letter-spacing:2px}
+          .events{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+          .event{
+            background:white;
+            border-radius:10px;
+            overflow:hidden;
+            box-shadow:0 8px 22px #35101c18;
+          }
+          .event img{
+            width:100%;
+            height:170px;
+            object-fit:cover;
+          }
+          .event div{padding:16px}
+          .event small{color:var(--g);font:11px Arial;letter-spacing:2px}
+          .event h3{color:var(--m);font-size:20px;margin:6px 0}
+          .event p{color:#806c68;font-size:14px}
+          .event b{display:block;color:var(--m);font-size:13px;margin-top:8px}
+          .timeline{max-width:700px;margin:auto}
+          .item{
+            background:white;
+            margin:13px 0;
+            padding:18px;
+            border-left:3px solid var(--g);
+            border-radius:8px;
+          }
+          .item h3{color:var(--m)}
+          .item small{color:var(--g)}
+          .filters{
+            display:flex;
+            justify-content:center;
+            gap:8px;
+            flex-wrap:wrap;
+            margin-bottom:20px;
+          }
+          .filter{
+            border:1px solid var(--g);
+            background:transparent;
+            color:var(--m);
+            border-radius:20px;
+            padding:7px 14px;
+          }
+          .filter.active{background:var(--m);color:white}
+          .gallery{
+            display:grid;
+            grid-template-columns:repeat(2,1fr);
+            gap:10px;
+          }
+          .photo{
+            min-height:150px;
+            position:relative;
+            overflow:hidden;
+            border-radius:9px;
+            background:#eee;
+          }
+          .photo img,.photo video{
+            width:100%;
+            height:180px;
+            object-fit:cover;
+            display:block;
+          }
+          .photo span{
+            display:block;
+            padding:6px;
+            color:white;
+            background:var(--m);
+            font:11px Arial;
+          }
+          .photo button{
+            margin:5px;
+            padding:5px 10px;
+            background:var(--d);
+            color:white;
+            border:0;
+            border-radius:5px;
+          }
+          .empty{
+            grid-column:1/-1;
+            text-align:center;
+            padding:25px;
+            background:var(--i);
+            color:#806c68;
+          }
+          .upload,.panel,.family{
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 7px 20px #0001;
+          }
+          .upload{margin-top:22px;border:1px dashed var(--g);text-align:center}
+          .upload input,.upload select{margin:8px;max-width:100%}
+          .guest-grid,.families{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:18px;
+          }
+          .panel h3{color:var(--m);margin-bottom:12px}
+          .field{margin-bottom:12px}
+          .field label{
+            display:block;
+            font:12px Arial;
+            color:#806c68;
+            margin-bottom:5px;
+          }
+          .field input,.field textarea,.field select{
+            width:100%;
+            padding:11px;
+            border:1px solid #e3d5bd;
+            border-radius:6px;
+            background:#fffdf8;
+          }
+          .field textarea{min-height:85px}
+          .wish{
+            padding:12px;
+            background:var(--c);
+            border-left:3px solid var(--g);
+            margin-bottom:9px;
+          }
+          .wish strong{color:var(--m)}
+          .wish small{display:block;color:#806c68}
+          .wish p{font-size:14px;margin-top:5px}
+          .families{max-width:750px;margin:auto}
+          .family{text-align:center;border:1px solid #ead9b7}
+          .family h3{color:var(--m);font-size:24px}
+          .symbol{font-size:32px;color:var(--g)}
+          footer{
+            background:var(--d);
+            color:#f7e7c3;
+            text-align:center;
+            padding:38px 15px 18px;
+          }
+          footer h2{color:var(--p)}
+          footer p{margin:8px}
+          footer a{margin:8px;font:12px Arial}
+          .copy{
+            border-top:1px solid #6d4650;
+            margin-top:18px;
+            padding-top:14px;
+            font:11px Arial;
+          }
+          .modal,.admin{
+            display:none;
+            position:fixed;
+            inset:0;
+            z-index:80;
+            background:#000d;
+            align-items:center;
+            justify-content:center;
+            padding:15px;
+          }
+          .modal.show,.admin.show{display:flex}
+          .modal img,.modal video{
+            max-width:95%;
+            max-height:80vh;
+          }
+          .close{
+            position:absolute;
+            top:12px;
+            right:20px;
+            color:white;
+            background:none;
+            border:0;
+            font-size:35px;
+          }
+          .admin-box{
+            background:var(--c);
+            padding:20px;
+            border-radius:10px;
+            width:min(500px,100%);
+            max-height:88vh;
+            overflow:auto;
+          }
+          .admin-box h2{color:var(--m);margin-bottom:12px}
+          .admin-box h3{color:var(--m);margin:15px 0 8px}
+          .admin-box button{margin:4px 2px}
+          .toast{
+            display:none;
+            position:fixed;
+            bottom:20px;
+            left:50%;
+            transform:translateX(-50%);
+            background:var(--d);
+            color:white;
+            padding:12px 18px;
+            border-radius:30px;
+            z-index:100;
+            font:13px Arial;
+            max-width:90%;
+            text-align:center;
+          }
+          .toast.show{display:block}
+          .note{font-size:11px;color:#806c68;margin-top:9px}
+          .admin-event{
+            background:white;
+            padding:12px;
+            border-radius:8px;
+            margin:10px 0;
+          }
+          @media(max-width:750px){
+            .menu{display:block}
+            .links{
+              display:none;
+              position:absolute;
+              top:68px;
+              left:0;
+              right:0;
+              background:var(--c);
+              padding:18px;
+              flex-direction:column;
+            }
+            .links.open{display:flex}
+          }
+          @media(max-width:500px){
+            .hero{min-height:490px}
+            .events,.guest-grid,.families{grid-template-columns:1fr}
+            .heading h2{font-size:27px}
+            .photo img,.photo video{height:145px}
+          }
           </style>
           </head>
+
           <body>
-          <header>॥ श्री गणेशाय नमः ॥</header>
-          <nav>
-          <a href="#home">Home</a>
-          <a href="#events">Events</a>
-          <a href="#schedule">Schedule</a>
-          <a href="#family">Family</a>
-          </nav>
+          <div class="top">॥ श्री गणेशाय नमः ॥ | WEDDING CELEBRATION 2027</div>
+
+          <header>
+            <div class="container nav">
+              <a class="logo" href="#home">
+                PRATHAM SHADI WALA GHAR
+                <span>शादी वाला घर</span>
+              </a>
+              <button class="menu" id="menuBtn">☰</button>
+              <nav class="links" id="navLinks">
+                <a href="#home">Home</a>
+                <a href="#events">Events</a>
+                <a href="#schedule">Schedule</a>
+                <a href="#gallery">Gallery</a>
+                <a href="#wishes">Wishes</a>
+                <a href="#family">Family</a>
+                <button class="btn" onclick="openAdmin()">Admin</button>
+              </nav>
+            </div>
+          </header>
+
           <section class="hero" id="home">
-          <div>
-          <h1>PRATHAM<br>SHADI WALA GHAR</h1>
-          <p>Har Rasam, Har Khushi, Har Yaad — Ek Hi Ghar Mein</p>
-          <p>30–31 JANUARY 2027</p>
-          <p>HINDAUN CITY, RAJASTHAN</p>
-          </div>
+            <div class="hero-content">
+              <small>A ROYAL RAJASTHANI WEDDING CELEBRATION</small>
+              <h1>PRATHAM<span>SHADI WALA GHAR</span></h1>
+              <p>Har Rasam, Har Khushi, Har Yaad — Ek Hi Ghar Mein</p>
+              <a class="btn" href="#events">Explore Celebrations</a>
+              <a class="btn" href="#gallery" style="background:transparent;margin-left:5px">View Memories</a>
+              <div class="hero-date" id="heroDate">30–31 JANUARY 2027 | HINDAUN CITY, RAJASTHAN</div>
+            </div>
           </section>
-          <section id="events">
-          <h2>हमारे खास समारोह</h2>
-          <div class="card"><h3>Haldi Ceremony</h3>30 January 2027</div>
-          <div class="card"><h3>Mehndi Ceremony</h3>30 January 2027</div>
-          <div class="card"><h3>Mahila Sangeet</h3>30 January 2027</div>
-          <div class="card"><h3>Wedding Ceremony</h3>31 January 2027</div>
+
+          <section class="section intro">
+            <div class="container">
+              <div class="heading">
+                <small>WELCOME TO OUR CELEBRATION</small>
+                <h2>खुशियों का शुभारंभ</h2>
+                <div class="line"></div>
+              </div>
+              <p class="intro-text">
+                कुछ रिश्ते दिल से बनते हैं, कुछ यादें जिंदगी भर साथ रहती हैं।
+                हमारे परिवार के इस खास उत्सव में आपका स्वागत है।
+                आइए, मिलकर हर रस्म को यादगार बनाएं।
+              </p>
+              <div class="countdown">
+                <div class="time"><strong id="days">--</strong><span>DAYS</span></div>
+                <div class="time"><strong id="hours">--</strong><span>HOURS</span></div>
+                <div class="time"><strong id="minutes">--</strong><span>MINUTES</span></div>
+                <div class="time"><strong id="seconds">--</strong><span>SECONDS</span></div>
+              </div>
+            </div>
           </section>
-          <section id="schedule">
-          <h2>कार्यक्रम की रूपरेखा</h2>
-          <div class="card">30 January - Haldi & Mehndi</div>
-          <div class="card">30 January - Mahila Sangeet</div>
-          <div class="card">31 January - Wedding Ceremony</div>
+
+          <section class="section" id="events">
+            <div class="container">
+              <div class="heading">
+                <small>THE WEDDING FESTIVITIES</small>
+                <h2>हमारे खास समारोह</h2>
+                <div class="line"></div>
+                <p>हर रस्म में प्यार, हर पल में खुशियां।</p>
+              </div>
+              <div class="events" id="eventGrid"></div>
+            </div>
           </section>
-          <section id="family">
-          <h2>दो परिवार, एक उत्सव</h2>
-          <div class="card">वर पक्ष - हिंडौन सिटी, राजस्थान</div>
-          <div class="card">वधू पक्ष - सादर आमंत्रित</div>
+
+          <section class="section timeline-section" id="schedule">
+            <div class="container">
+              <div class="heading">
+                <small>CELEBRATION PLANNER</small>
+                <h2>कार्यक्रम की रूपरेखा</h2>
+                <div class="line"></div>
+              </div>
+              <div class="timeline" id="timeline"></div>
+            </div>
           </section>
+
+          <section class="section" id="gallery">
+            <div class="container">
+              <div class="heading">
+                <small>OUR PHOTO & VIDEO ALBUM</small>
+                <h2>यादों का पिटारा</h2>
+                <div class="line"></div>
+                <p>तस्वीरों और वीडियो में कैद खूबसूरत लम्हे।</p>
+              </div>
+
+              <div class="filters">
+                <button class="filter active" data-filter="all">All</button>
+                <button class="filter" data-filter="haldi">Haldi</button>
+                <button class="filter" data-filter="mehndi">Mehndi</button>
+                <button class="filter" data-filter="sangeet">Sangeet</button>
+                <button class="filter" data-filter="wedding">Wedding</button>
+              </div>
+
+              <div class="gallery" id="galleryGrid">
+                <div class="empty">अभी कोई फोटो या वीडियो अपलोड नहीं हुई है।</div>
+              </div>
+
+              <div class="upload">
+                <h3>अपनी यादें साझा करें</h3>
+                <p>Photos और videos चुनें।</p>
+                <input type="file" id="mediaInput" accept="image/*,video/*" multiple>
+                <br>
+                <select id="mediaCategory">
+                  <option value="wedding">Wedding</option>
+                  <option value="haldi">Haldi</option>
+                  <option value="mehndi">Mehndi</option>
+                  <option value="sangeet">Sangeet</option>
+                </select>
+                <br>
+                <button class="btn" onclick="uploadMedia()">Upload Memories</button>
+                <p class="note">बड़ी video files के लिए पर्याप्त फोन storage जरूरी है।</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="section guest-section" id="wishes">
+            <div class="container">
+              <div class="heading">
+                <small>LOVE & BLESSINGS</small>
+                <h2>शुभकामना संदेश</h2>
+                <div class="line"></div>
+                <p>अपने प्यार और आशीर्वाद के शब्द साझा करें।</p>
+              </div>
+              <div class="guest-grid">
+                <div class="panel">
+                  <h3>अपना संदेश लिखें</h3>
+                  <form id="wishForm">
+                    <div class="field">
+                      <label>Your Name</label>
+                      <input id="guestName" required maxlength="60" placeholder="अपना नाम लिखें">
+                    </div>
+                    <div class="field">
+                      <label>Relation</label>
+                      <select id="guestRelation">
+                        <option>Family</option>
+                        <option>Friend</option>
+                        <option>Relative</option>
+                        <option>Guest</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Your Wishes</label>
+                      <textarea id="guestMessage" required maxlength="500" placeholder="अपनी शुभकामनाएं लिखें"></textarea>
+                    </div>
+                    <button class="btn">Send Wishes ♡</button>
+                  </form>
+                </div>
+                <div class="panel">
+                  <h3>आपके प्यार भरे संदेश</h3>
+                  <div id="wishList"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section" id="family">
+            <div class="container">
+              <div class="heading">
+                <small>WITH LOVE FROM OUR FAMILIES</small>
+                <h2>दो परिवार, एक उत्सव</h2>
+                <div class="line"></div>
+              </div>
+              <div class="families">
+                <div class="family">
+                  <div class="symbol">❀</div>
+                  <h3>वर पक्ष</h3>
+                  <p>सप्रेम आमंत्रित</p>
+                  <p>हिंडौन सिटी, राजस्थान</p>
+                </div>
+                <div class="family">
+                  <div class="symbol">❀</div>
+                  <h3>वधू पक्ष</h3>
+                  <p>सादर आमंत्रित</p>
+                  <p>शुभ विवाह समारोह</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
           <footer>
-          <h2>PRATHAM SHADI WALA GHAR</h2>
-          <p>शादी वाला घर</p>
-          <p>Made with love for our family.</p>
-          </footer>
-          </body>
-          </html>
-          HTML
-
-          npm install
-
-      - name: Configure Android
-        script: |
-          npx cap add android
-          npx cap sync android
-          echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
-          chmod +x android/gradlew
-
-      - name: Generate APK
-        script: |
-          cd android
-          ./gradlew assembleDebug
-
-    artifacts:
-      - android/app/build/outputs/apk/debug/app-debug.apk
+            <h2>PRATHAM SHADI WALA GHAR</h2>
+            <p>शादी वाला घर</p>
+            <p>Ha
