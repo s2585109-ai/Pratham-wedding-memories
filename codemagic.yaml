@@ -3,18 +3,18 @@ workflows:
   pratham-shadi-android:
     name: PRATHAM SHADI WALA GHAR - Android APK
     max_build_duration: 60
-    instance_type: mac_mini_m2
+    instance_type: linux_x2
 
     environment:
       node: 22.14.0
-      java: 21
+      java: 17
 
     scripts:
-      - name: Install project dependencies
+      - name: Install dependencies
         script: |
           npm install --no-audit --no-fund
 
-      - name: Configure Next.js for Android
+      - name: Configure Next.js
         script: |
           cat > next.config.ts <<'EOF'
           import type { NextConfig } from 'next';
@@ -23,25 +23,19 @@ workflows:
             output: 'export',
             trailingSlash: true,
             images: {
-              unoptimized: true,
-              remotePatterns: [
-                {
-                  protocol: 'https',
-                  hostname: '**.supabase.co'
-                }
-              ]
+              unoptimized: true
             }
           };
 
           export default nextConfig;
           EOF
 
-      - name: Install Capacitor Android
+      - name: Install Capacitor
         script: |
           npm install @capacitor/core@^7 @capacitor/android@^7
           npm install --save-dev @capacitor/cli@^7
 
-      - name: Create Capacitor configuration
+      - name: Create Capacitor config
         script: |
           cat > capacitor.config.ts <<'EOF'
           import type { CapacitorConfig } from '@capacitor/cli';
@@ -58,7 +52,7 @@ workflows:
           export default config;
           EOF
 
-      - name: Build exusting app for android
+      - name: Build Next.js application
         script: |
           npm run build
 
@@ -67,7 +61,7 @@ workflows:
           npx cap add android
           npx cap sync android
 
-      - name: Build Debug and Release APK
+      - name: Generate APK files
         script: |
           cd android
           chmod +x gradlew
@@ -76,4 +70,3 @@ workflows:
     artifacts:
       - android/app/build/outputs/apk/debug/*.apk
       - android/app/build/outputs/apk/release/*.apk
-      - android/app/build/outputs/**/*.aab
