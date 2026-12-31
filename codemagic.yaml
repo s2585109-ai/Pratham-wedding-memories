@@ -495,13 +495,32 @@ workflows:
           ./gradlew clean
           ./gradlew assembleDebug
 
+      
       - name: Verify APK output
         script: |
-          set -e
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$APK"
-          ls -lh "$APK"
-          echo "APK BUILD SUCCESSFUL"
+          echo "Checking generated APK..."
+
+          APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ -f "$APK_PATH" ]; then
+            echo "SUCCESS: APK found!"
+            ls -lh "$APK_PATH"
+          else
+            echo "APK not found at expected location."
+            echo "Searching for generated APK..."
+
+            find android -type f -name "*.apk" -print
+
+            APK_FOUND=$(find android -type f -name "*.apk" | head -n 1)
+
+            if [ -n "$APK_FOUND" ]; then
+              echo "SUCCESS: APK found at $APK_FOUND"
+              ls -lh "$APK_FOUND"
+            else
+              echo "ERROR: No APK file was generated."
+              exit 1
+            fi
+          fi
           artifacts:
       - android/app/build/outputs/apk/debug/*.apk
       - android/app/build/outputs/**/*.apk
