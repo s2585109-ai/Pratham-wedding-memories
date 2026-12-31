@@ -54,6 +54,8 @@ workflows:
 
       - name: Build Next.js application
         script: |
+          set -e
+          npm install --legacy-peer-deps
           npm run build
 
       - name: Generate Android project
