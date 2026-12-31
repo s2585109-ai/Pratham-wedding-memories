@@ -1,22 +1,38 @@
 
 workflows:
-  web_quality_check:
-    name: Web quality check (macOS M2, Java 21)
+  android_apk:
+    name: PRATHAM SHADI WALA GHAR - Android APK
     instance_type: mac_mini_m2
-    max_build_duration: 60
+    max_build_duration: 90
+
     environment:
       node: 20.18.0
       java: 21
+
     scripts:
-      - name: Install dependencies
-        script: npm install
+      - name: Install npm dependencies
+        script: |
+          cd pratham_src
+          npm install
 
-      - name: TypeScript check
-        script: npm run typecheck
+      - name: Build Next.js static web app
+        script: |
+          cd pratham_src
+          npm run build
 
-      - name: Build Next.js app
-        script: npm run build
+      - name: Prepare Capacitor Android project
+        script: |
+          cd pratham_src
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Build Android debug APK
+        script: |
+          cd pratham_src/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
     artifacts:
-      - .next/**
-      
+      - pratham_src/android/app/build/outputs/apk/debug/app-debug.apk
