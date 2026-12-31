@@ -3,11 +3,11 @@ workflows:
   pratham-shadi-android:
     name: PRATHAM SHADI WALA GHAR - Android APK
     max_build_duration: 60
-    instance_type: mac_mini_m2
+    instance_type: linux_x2
 
     environment:
-      node: 22.14.0
-      java: 21
+      node: 20.18.0
+      java: 17
 
     scripts:
       - name: Install project dependencies
@@ -16,9 +16,28 @@ workflows:
 
       - name: Install Capacitor Android packages
         script: |
-          npm install --no-audit --no-fund @capacitor/core@^7.4.3 @capacitor/cli@^7.4.3 @capacitor/android@^7.4.3
+          npm install --no-audit --no-fund --save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
 
-      - name: Configure Next.js for Android
+      - name: Verify required settings
+        script: |
+          if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ]; then
+            echo "ERROR: NEXT_PUBLIC_SUPABASE_URL is missing."
+            exit 1
+          fi
+
+          if [ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]; then
+            echo "ERROR: NEXT_PUBLIC_SUPABASE_ANON_KEY is missing."
+            exit 1
+          fi
+
+          if [ -z "$APP_ID" ]; then
+            echo "ERROR: APP_ID is missing. Set it to the old Android app package ID."
+            exit 1
+          fi
+
+          echo "Required settings verified."
+
+      - name: Configure Next.js static export
         script: |
           cat > next.config.ts <<'EOF'
           import type { NextConfig } from 'next';
@@ -40,13 +59,13 @@ workflows:
           export default nextConfig;
           EOF
 
-      - name: Create Capacitor configuration
+      - name: Configure Capacitor
         script: |
-          cat > capacitor.config.ts <<'EOF'
+          cat > capacitor.config.ts <<EOF
           import type { CapacitorConfig } from '@capacitor/cli';
 
           const config: CapacitorConfig = {
-            appId: 'com.pratham.shadiwalaghar',
+            appId: '${APP_ID}',
             appName: 'PRATHAM SHADI WALA GHAR',
             webDir: 'out',
             bundledWebRuntime: false
@@ -59,16 +78,18 @@ workflows:
         script: |
           npm run build
 
-      - name: Verify exported website
+      - name: Verify Next.js build
         script: |
-          if [ ! -f out/index.html ]; then
-            echo "ERROR: Next.js static export failed."
+          if [ ! -f "out/index.html" ]; then
+            echo "ERROR: Next.js static export did not generate out/index.html."
             exit 1
           fi
 
-      - name: Create Android platform
+          echo "Next.js build completed successfully."
+
+      - name: Prepare Android project
         script: |
-          if [ ! -d android ]; then
+          if [ ! -d "android" ]; then
             npx cap add android
           fi
 
@@ -80,15 +101,16 @@ workflows:
           cd android
           ./gradlew assembleDebug --no-daemon
 
-      - name: Verify APK file
+      - name: Verify generated APK
         script: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
 
           if [ ! -f "$APK" ]; then
-            echo "ERROR: APK generation failed."
+            echo "ERROR: APK file was not generated."
             exit 1
           fi
 
+          echo "APK generated successfully:"
           ls -lh "$APK"
 
     artifacts:
