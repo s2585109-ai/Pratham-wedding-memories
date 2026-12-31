@@ -58,7 +58,7 @@ workflows:
           export default config;
           EOF
 
-      - name: Build website files
+      - name: Build exusting app for android
         script: |
           npm run build
 
