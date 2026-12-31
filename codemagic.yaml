@@ -18,7 +18,7 @@ workflows:
         script: |
           npm install --no-audit --no-fund --save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
 
-      - name: Verify required settings
+      - name: Verify
         script: |
           if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ]; then
             echo "ERROR: NEXT_PUBLIC_SUPABASE_URL is missing."
