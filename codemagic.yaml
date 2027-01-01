@@ -3,26 +3,41 @@ workflows:
     name: PRATHAM SHADI WALA GHAR - Android APK
     max_build_duration: 60
     instance_type: mac_mini_m2
+
     environment:
       node: 22.14.0
       java: 21
+
     scripts:
       - name: Install project dependencies
-        script: npm install --no-audit --no-fund
-      - name: Verify web app files
-        script: npm run build
+        script: |
+          npm install --no-audit --no-fund
+
+      - name: Prepare web assets
+        script: |
+          mkdir -p www
+          cp index.html www/index.html
+          cp backend-config.js www/backend-config.js
+          test -f www/index.html
+          test -f www/backend-config.js
+          ls -lh www/
+
       - name: Create Android project
         script: |
           if [ ! -d android ]; then
             npx cap add android
           fi
+
       - name: Sync app files
-        script: npx cap sync android
+        script: |
+          npx cap sync android
+
       - name: Build installable debug APK
         script: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+
       - name: Verify APK output
         script: |
           APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
@@ -34,6 +49,7 @@ workflows:
           mkdir -p build-artifacts
           cp "$APK_PATH" build-artifacts/PRATHAM-SHADI-WALA-GHAR.apk
           ls -lh build-artifacts/PRATHAM-SHADI-WALA-GHAR.apk
+
     artifacts:
       - build-artifacts/*.apk
       - android/app/build/outputs/**/*.apk
