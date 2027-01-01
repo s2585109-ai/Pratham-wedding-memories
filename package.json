@@ -4,7 +4,7 @@
   "private": true,
   "description": "PRATHAM SHADI WALA GHAR wedding celebration app",
   "scripts": {
-    "build": "node -e \"console.log('Static web app ready')\"",
+    "build": "node -e \"const fs=require('fs'); if(!fs.existsSync('index.html')||!fs.existsSync('backend-config.js')) process.exit(1); console.log('Web app files verified')\"",
     "android:sync": "npx cap sync android",
     "android:open": "npx cap open android"
   },
@@ -12,7 +12,5 @@
     "@capacitor/android": "^6.2.1",
     "@capacitor/core": "^6.2.1"
   },
-  "devDependencies": {
-    "@capacitor/cli": "^6.2.1"
-  }
+  "devDependencies": { "@capacitor/cli": "^6.2.1" }
 }
